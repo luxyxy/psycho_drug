@@ -3,152 +3,219 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>精神科薬剤クイックガイド</title>
+    <title>精神科薬剤コンパスカジュアル</title>
     <style>
         :root {
-            --primary-color: #2c3e50;
-            --bg-color: #f4f7f6;
-            --card-bg: #ffffff;
+            --primary: #2563eb;
+            --danger: #dc2626;
+            --success: #16a34a;
+            --warning: #ca8a04;
+            --bg: #f8fafc;
+            --card: #ffffff;
         }
         body {
             font-family: "Helvetica Neue", Arial, "Hiragino Kaku Gothic ProN", "Hiragino Sans", Meiryo, sans-serif;
-            background-color: var(--bg-color);
-            color: var(--primary-color);
+            background-color: var(--bg);
             margin: 0;
             padding: 20px;
+            line-height: 1.6;
         }
-        .container {
-            max-width: 800px;
-            margin: 0 auto;
-        }
-        h1 {
-            text-align: center;
-            font-size: 1.5rem;
+        .container { max-width: 900px; margin: 0 auto; }
+        
+        /* 検索・索引エリア */
+        .search-section {
+            background: var(--card);
+            padding: 20px;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1);
             margin-bottom: 20px;
+            position: sticky;
+            top: 10px;
+            z-index: 100;
         }
         .search-box {
             width: 100%;
-            padding: 12px;
-            font-size: 1rem;
-            border: 2px solid #ddd;
+            padding: 15px;
+            font-size: 1.1rem;
+            border: 2px solid #e2e8f0;
             border-radius: 8px;
             box-sizing: border-box;
-            margin-bottom: 20px;
+            outline: none;
+            transition: border-color 0.2s;
         }
-        .result-card {
-            background: var(--card-bg);
-            border-radius: 10px;
-            padding: 20px;
-            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
-            margin-bottom: 20px;
+        .search-box:focus { border-color: var(--primary); }
+        
+        .index-container {
+            margin-top: 15px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
         }
-        .indication-title {
-            font-size: 1.2rem;
-            font-weight: bold;
-            border-left: 5px solid #3498db;
-            padding-left: 10px;
-            margin-bottom: 15px;
-            color: #2980b9;
-        }
-        table {
-            width: 100%;
-            border-collapse: collapse;
-            margin-top: 10px;
-        }
-        th, td {
-            text-align: left;
-            padding: 12px;
-            border-bottom: 1px solid #eee;
-        }
-        th {
-            background-color: #f8f9fa;
+        .index-btn {
+            background: #e2e8f0;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 20px;
+            cursor: pointer;
             font-size: 0.9rem;
+            transition: all 0.2s;
         }
-        .rank {
+        .index-btn:hover { background: var(--primary); color: white; }
+
+        /* 結果表示エリア */
+        .result-card {
+            background: var(--card);
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+        }
+        .indication-header {
+            font-size: 1.3rem;
             font-weight: bold;
-            color: #e67e22;
-            white-space: nowrap;
+            color: var(--primary);
+            border-bottom: 2px solid #e2e8f0;
+            padding-bottom: 10px;
+            margin-bottom: 15px;
         }
-        .drug-name {
-            font-weight: bold;
-        }
-        .brand-name {
-            font-size: 0.85rem;
-            color: #666;
-        }
-        .side-effects {
-            font-size: 0.85rem;
-            color: #c0392b;
-        }
-        .no-result {
-            text-align: center;
-            color: #999;
-            margin-top: 50px;
-        }
-        .tag {
+
+        table { width: 100%; border-collapse: collapse; }
+        th, td { padding: 12px; text-align: left; border-bottom: 1px solid #f1f5f9; }
+        
+        .rank-badge {
             display: inline-block;
-            background: #eee;
             padding: 2px 8px;
             border-radius: 4px;
-            font-size: 0.7rem;
-            margin-top: 4px;
+            font-size: 0.75rem;
+            font-weight: bold;
+            color: white;
+            margin-right: 5px;
+        }
+        .rank-1 { background: #ef4444; }
+        .rank-2 { background: #f59e0b; }
+        .rank-3 { background: #10b981; }
+        .rank-none { background: #94a3b8; }
+
+        .drug-link {
+            color: var(--primary);
+            text-decoration: underline;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        /* モーダル表示 */
+        #modalOverlay {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.5);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+        .modal-content {
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            max-width: 600px;
+            width: 90%;
+            max-height: 80vh;
+            overflow-y: auto;
+            position: relative;
+        }
+        .close-btn {
+            position: absolute;
+            top: 15px; right: 15px;
+            font-size: 1.5rem; cursor: pointer;
+        }
+        .side-effect-box {
+            background: #fff1f2;
+            border-left: 4px solid var(--danger);
+            padding: 10px;
+            margin: 10px 0;
         }
     </style>
 </head>
 <body>
 
 <div class="container">
-    <h1>精神科薬剤クイック検索</h1>
-    <input type="text" id="searchInput" class="search-box" placeholder="症状（例：せん妄、不眠、抑うつ）を検索..." onkeyup="search()">
+    <div class="search-section">
+        <input type="text" id="searchInput" class="search-box" placeholder="症状を検索（例：せん妄、不眠、うつ）" onkeyup="search()">
+        <div class="index-container" id="indexContainer">
+            <!-- 索引ボタンをJSで生成 -->
+        </div>
+    </div>
 
     <div id="results"></div>
 </div>
 
+<!-- 詳細モーダル -->
+<div id="modalOverlay" onclick="closeModal()">
+    <div class="modal-content" onclick="event.stopPropagation()">
+        <span class="close-btn" onclick="closeModal()">&times;</span>
+        <h2 id="modalTitle"></h2>
+        <div id="modalBody"></div>
+    </div>
+</div>
+
 <script>
+    // 最新ガイドライン・DIに基づくデータ
     const drugData = [
         {
-            indication: "せん妄（過活動型）",
-            keywords: ["せん妄", "興奮", "幻覚", "夜間せん妄"],
-            guidelines: [
-                { rank: "第1選択", name: "クエチアピン（セロクエル）", dose: "12.5mg〜25mg 分1（就寝前/不穏時）", sideEffect: "高血糖（禁忌）、過鎮静、転倒" },
-                { rank: "第2選択", name: "リスペリドン（リスパダール）", dose: "0.5mg〜1.0mg 分1〜2", sideEffect: "錐体外路症状、不整脈(QT延長)" },
-                { rank: "第3選択", name: "ハロペリドール（セレネース）", dose: "0.75mg〜2.5mg（点滴・静注可）", sideEffect: "錐体外路症状、悪性症候群" }
+            indication: "せん妄（過活動型・混合型）",
+            keywords: ["せん妄", "不穏", "興奮"],
+            list: [
+                { rank: 1, name: "クエチアピン（セロクエル）", dose: "12.5mg〜50mg 就寝前・不穏時", side: "高血糖、過鎮静、ふらつき", detail: "<b>DI情報:</b> 糖尿病患者には禁忌（高血糖・ケトアシドーシス）。半減期が短いため調節しやすい。" },
+                { rank: 2, name: "リスペリドン（リスパダール）", dose: "0.5mg〜2.0mg 分1〜2", side: "錐体外路症状、不整脈(QT延長)", detail: "<b>DI情報:</b> 錐体外路症状（手の震え等）に注意。液剤があり服用が容易。" },
+                { rank: 3, name: "ハロペリドール（セレネース）", dose: "0.75mg〜5mg 静注・点滴可", side: "強度の錐体外路症状、悪性症候群", detail: "<b>DI情報:</b> 経口摂取困難な場合に点滴で使用。高齢者では少量から開始すること。" },
+                { rank: 0, name: "スボレキサント（ベルソムラ）", dose: "15mg〜20mg 就寝前", side: "悪夢、傾眠", detail: "<b>DI情報:</b> せん妄予防効果が報告されている。中枢抑制が少ないため安全性が高い。" },
+                { rank: 0, name: "アセナピン（シクレスト）", dose: "5mg〜10mg 舌下投与", side: "舌のしびれ、錐体外路症状", detail: "<b>DI情報:</b> 舌下投与のため、嚥下困難な患者にも選択肢となる。水なしで服用。" }
             ]
         },
         {
-            indication: "不眠症（入眠困難）",
-            keywords: ["不眠", "眠れない", "入眠"],
-            guidelines: [
-                { rank: "第1選択", name: "ラメルテオン（ロゼレム）", dose: "8mg 分1（就寝前）", sideEffect: "頭痛、傾眠（依存性低）" },
-                { rank: "第2選択", name: "スボレキサント（ベルソムラ）", dose: "15mg〜20mg 分1（就寝前）", sideEffect: "悪夢、翌朝の眠気" },
-                { rank: "第3選択", name: "エスゾピクロン（ルネスタ）", dose: "1mg〜3mg 分1（就寝前）", sideEffect: "苦味、ふらつき（依存注意）" }
+            indication: "不眠症",
+            keywords: ["不眠", "眠れない", "中途覚醒"],
+            list: [
+                { rank: 1, name: "スボレキサント（ベルソムラ）", dose: "15mg〜20mg 就寝前", side: "悪夢、翌朝の眠気、麻痺", detail: "<b>DI情報:</b> オレキシン受容体拮抗薬。依存性が極めて低く、現在の第1選択。CYP3A4阻害剤との併用注意。" },
+                { rank: 2, name: "レンボレキサント（デエビゴ）", dose: "2.5mg〜10mg 就寝前", side: "傾眠、頭痛、悪夢", detail: "<b>DI情報:</b> 入眠・維持の両方に効果が高い。ベルソムラより入眠効果が強いとされる。" },
+                { rank: 3, name: "ラメルテオン（ロゼレム）", dose: "8mg 就寝前", side: "頭痛、倦怠感", detail: "<b>DI情報:</b> メラトニン受容体作動薬。催眠作用はマイルドだが依存性なし。高齢者に推奨。" },
+                { rank: 0, name: "ブロチゾラム（レンドルミン）", dose: "0.25mg 就寝前", side: "依存性、ふらつき、健忘", detail: "<b>DI情報:</b> ベンゾジアゼピン系。即効性があるが、高齢者では転倒・せん妄リスクのため回避が望ましい。" },
+                { rank: 0, name: "エスゾピクロン（ルネスタ）", dose: "1mg〜3mg 就寝前", side: "苦味、ふらつき", detail: "<b>DI情報:</b> 非ベンゾ系。比較的安全だが、長期使用による依存に注意。" }
             ]
         },
         {
-            indication: "抑うつ状態・うつ病",
-            keywords: ["うつ", "抑うつ", "意欲低下", "落ち込み"],
-            guidelines: [
-                { rank: "第1選択", name: "エスシタロプラム（レクサプロ）", dose: "10mg 分1（夕食後）", sideEffect: "悪心、性機能障害、QT延長" },
-                { rank: "第2選択", name: "セトラリン（ジェイゾロフト）", dose: "25mg〜100mg 分1", sideEffect: "下痢、賦活症候群（初期）" },
-                { rank: "第3選択", name: "デュロキセチン（サインバルタ）", dose: "20mg〜60mg 分1（朝食後）", sideEffect: "口渇、便秘、血圧上昇" }
-            ]
-        },
-        {
-            indication: "パニック障害・不安障害",
-            keywords: ["不安", "パニック", "緊張"],
-            guidelines: [
-                { rank: "第1選択", name: "セトラリン（ジェイゾロフト）", dose: "25mg〜75mg 分1", sideEffect: "消化器症状、焦燥感" },
-                { rank: "第2選択", name: "パロキセチン（パキシル）", dose: "10mg〜40mg 分1", sideEffect: "離脱症状、体重増加、眠気" },
-                { rank: "第3選択", name: "ロラゼパム（ワイパックス）", dose: "0.5mg〜1.5mg（頓服）", sideEffect: "依存、ふらつき、脱力" }
+            indication: "うつ病・うつ状態",
+            keywords: ["うつ", "抑うつ", "意欲低下"],
+            list: [
+                { rank: 1, name: "エスシタロプラム（レクサプロ）", dose: "10mg〜20mg 夕食後", side: "吐き気、QT延長、性機能不全", detail: "<b>DI情報:</b> SSRIの中で選択性が高く、相互作用が少ない。初期の吐き気は1-2週で軽快することが多い。" },
+                { rank: 2, name: "セトラリン（ジェイゾロフト）", dose: "25mg〜100mg 分1", side: "下痢、吐き気、賦活症候群", detail: "<b>DI情報:</b> 安全性が高く、高齢者や心疾患合併者にも使いやすい。増量は慎重に。" },
+                { rank: 3, name: "デュロキセチン（サインバルタ）", dose: "20mg〜60mg 朝食後", side: "口渇、便秘、血圧上昇", detail: "<b>DI情報:</b> SNRI。意欲低下や痛み（身体症状）を伴ううつに有効。" },
+                { rank: 0, name: "ミルタザピン（リフレックス/レメロン）", dose: "15mg〜45mg 就寝前", side: "強い眠気、体重増加", detail: "<b>DI情報:</b> NaSSA。不眠や食欲低下を伴う場合に非常に有効。" },
+                { rank: 0, name: "アミトリプチリン（トリプタノール）", dose: "30mg〜150mg 分1〜3", side: "抗コリン作用（口渇・便秘）、不整脈", detail: "<b>DI情報:</b> 三環系抗うつ薬。効果は最強クラスだが副作用が強いため、他剤無効例に使用。" }
             ]
         }
     ];
+
+    // 初期化：索引の生成
+    function init() {
+        const container = document.getElementById('indexContainer');
+        const uniqueIndications = drugData.map(d => d.indication.split('（')[0]);
+        uniqueIndications.forEach(text => {
+            const btn = document.createElement('button');
+            btn.className = 'index-btn';
+            btn.innerText = text;
+            btn.onclick = () => {
+                document.getElementById('searchInput').value = text;
+                search();
+            };
+            container.appendChild(btn);
+        });
+    }
 
     function search() {
         const query = document.getElementById('searchInput').value.toLowerCase();
         const resultsDiv = document.getElementById('results');
         resultsDiv.innerHTML = '';
-
         if (!query) return;
 
         const filtered = drugData.filter(item => 
@@ -156,44 +223,59 @@
             item.keywords.some(k => k.includes(query))
         );
 
-        if (filtered.length === 0) {
-            resultsDiv.innerHTML = '<div class="no-result">該当するデータが見つかりません。</div>';
-            return;
-        }
-
         filtered.forEach(item => {
             const card = document.createElement('div');
             card.className = 'result-card';
             
-            let tableRows = item.guidelines.map(g => `
-                <tr>
-                    <td class="rank">${g.rank}</td>
-                    <td>
-                        <div class="drug-name">${g.name}</div>
-                        <div class="side-effects">副作用: ${g.sideEffect}</div>
-                    </td>
-                    <td>${g.dose}</td>
-                </tr>
-            `).join('');
+            let rows = item.list.sort((a, b) => {
+                if (a.rank === 0) return 1;
+                if (b.rank === 0) return -1;
+                return a.rank - b.rank;
+            }).map(g => {
+                const rankLabel = g.rank > 0 ? `<span class="rank-badge rank-${g.rank}">第${g.rank}選択</span>` : `<span class="rank-badge rank-none">その他</span>`;
+                return `
+                    <tr>
+                        <td style="width: 120px;">${rankLabel}</td>
+                        <td>
+                            <span class="drug-link" onclick="showDetail('${g.name}', '${g.detail}', '${g.side}')">${g.name}</span>
+                        </td>
+                        <td>${g.dose}</td>
+                    </tr>
+                `;
+            }).join('');
 
             card.innerHTML = `
-                <div class="indication-title">${item.indication}</div>
+                <div class="indication-header">${item.indication}</div>
                 <table>
-                    <thead>
-                        <tr>
-                            <th>推奨</th>
-                            <th>一般名（商品名）/ 副作用</th>
-                            <th>用法・用量の目安</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        ${tableRows}
-                    </tbody>
+                    <thead><tr><th>推奨度</th><th>薬剤名（クリックで詳細）</th><th>一般的用量</th></tr></thead>
+                    <tbody>${rows}</tbody>
                 </table>
             `;
             resultsDiv.appendChild(card);
         });
     }
+
+    function showDetail(title, detail, side) {
+        document.getElementById('modalTitle').innerText = title;
+        document.getElementById('modalBody').innerHTML = `
+            <div class="side-effect-box">
+                <strong>主な副作用:</strong><br>${side}
+            </div>
+            <div style="margin-top:20px;">
+                ${detail}
+            </div>
+            <p style="font-size:0.8rem; color:#666; margin-top:20px;">
+                ※実際の投与量は患者の状態、既往歴、肝・腎機能により異なります。必ず最新の添付文書を確認してください。
+            </p>
+        `;
+        document.getElementById('modalOverlay').style.display = 'flex';
+    }
+
+    function closeModal() {
+        document.getElementById('modalOverlay').style.display = 'none';
+    }
+
+    window.onload = init;
 </script>
 
 </body>
