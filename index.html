@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>精神科薬剤クイックガイド</title>
+    <style>
+        :root {
+            --primary-color: #2c3e50;
+            --bg-color: #f4f7f6;
+            --card-bg: #ffffff;
+        }
+        body {
+            font-family: "Helvetica Neue", Arial, "Hiragino Kaku Gothic ProN", "Hiragino Sans", Meiryo, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--primary-color);
+            margin: 0;
+            padding: 20px;
+        }
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+        h1 {
+            text-align: center;
+            font-size: 1.5rem;
+            margin-bottom: 20px;
+        }
+        .search-box {
+            width: 100%;
+            padding: 12px;
+            font-size: 1rem;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            box-sizing: border-box;
+            margin-bottom: 20px;
+        }
+        .result-card {
+            background: var(--card-bg);
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+        }
+        .indication-title {
+            font-size: 1.2rem;
+            font-weight: bold;
+            border-left: 5px solid #3498db;
+            padding-left: 10px;
+            margin-bottom: 15px;
+            color: #2980b9;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 10px;
+        }
+        th, td {
+            text-align: left;
+            padding: 12px;
+            border-bottom: 1px solid #eee;
+        }
+        th {
+            background-color: #f8f9fa;
+            font-size: 0.9rem;
+        }
+        .rank {
+            font-weight: bold;
+            color: #e67e22;
+            white-space: nowrap;
+        }
+        .drug-name {
+            font-weight: bold;
+        }
+        .brand-name {
+            font-size: 0.85rem;
+            color: #666;
+        }
+        .side-effects {
+            font-size: 0.85rem;
+            color: #c0392b;
+        }
+        .no-result {
+            text-align: center;
+            color: #999;
+            margin-top: 50px;
+        }
+        .tag {
+            display: inline-block;
+            background: #eee;
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-size: 0.7rem;
+            margin-top: 4px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>精神科薬剤クイック検索</h1>
+    <input type="text" id="searchInput" class="search-box" placeholder="症状（例：せん妄、不眠、抑うつ）を検索..." onkeyup="search()">
+
+    <div id="results"></div>
+</div>
+
+<script>
+    const drugData = [
+        {
+            indication: "せん妄（過活動型）",
+            keywords: ["せん妄", "興奮", "幻覚", "夜間せん妄"],
+            guidelines: [
+                { rank: "第1選択", name: "クエチアピン（セロクエル）", dose: "12.5mg〜25mg 分1（就寝前/不穏時）", sideEffect: "高血糖（禁忌）、過鎮静、転倒" },
+                { rank: "第2選択", name: "リスペリドン（リスパダール）", dose: "0.5mg〜1.0mg 分1〜2", sideEffect: "錐体外路症状、不整脈(QT延長)" },
+                { rank: "第3選択", name: "ハロペリドール（セレネース）", dose: "0.75mg〜2.5mg（点滴・静注可）", sideEffect: "錐体外路症状、悪性症候群" }
+            ]
+        },
+        {
+            indication: "不眠症（入眠困難）",
+            keywords: ["不眠", "眠れない", "入眠"],
+            guidelines: [
+                { rank: "第1選択", name: "ラメルテオン（ロゼレム）", dose: "8mg 分1（就寝前）", sideEffect: "頭痛、傾眠（依存性低）" },
+                { rank: "第2選択", name: "スボレキサント（ベルソムラ）", dose: "15mg〜20mg 分1（就寝前）", sideEffect: "悪夢、翌朝の眠気" },
+                { rank: "第3選択", name: "エスゾピクロン（ルネスタ）", dose: "1mg〜3mg 分1（就寝前）", sideEffect: "苦味、ふらつき（依存注意）" }
+            ]
+        },
+        {
+            indication: "抑うつ状態・うつ病",
+            keywords: ["うつ", "抑うつ", "意欲低下", "落ち込み"],
+            guidelines: [
+                { rank: "第1選択", name: "エスシタロプラム（レクサプロ）", dose: "10mg 分1（夕食後）", sideEffect: "悪心、性機能障害、QT延長" },
+                { rank: "第2選択", name: "セトラリン（ジェイゾロフト）", dose: "25mg〜100mg 分1", sideEffect: "下痢、賦活症候群（初期）" },
+                { rank: "第3選択", name: "デュロキセチン（サインバルタ）", dose: "20mg〜60mg 分1（朝食後）", sideEffect: "口渇、便秘、血圧上昇" }
+            ]
+        },
+        {
+            indication: "パニック障害・不安障害",
+            keywords: ["不安", "パニック", "緊張"],
+            guidelines: [
+                { rank: "第1選択", name: "セトラリン（ジェイゾロフト）", dose: "25mg〜75mg 分1", sideEffect: "消化器症状、焦燥感" },
+                { rank: "第2選択", name: "パロキセチン（パキシル）", dose: "10mg〜40mg 分1", sideEffect: "離脱症状、体重増加、眠気" },
+                { rank: "第3選択", name: "ロラゼパム（ワイパックス）", dose: "0.5mg〜1.5mg（頓服）", sideEffect: "依存、ふらつき、脱力" }
+            ]
+        }
+    ];
+
+    function search() {
+        const query = document.getElementById('searchInput').value.toLowerCase();
+        const resultsDiv = document.getElementById('results');
+        resultsDiv.innerHTML = '';
+
+        if (!query) return;
+
+        const filtered = drugData.filter(item => 
+            item.indication.includes(query) || 
+            item.keywords.some(k => k.includes(query))
+        );
+
+        if (filtered.length === 0) {
+            resultsDiv.innerHTML = '<div class="no-result">該当するデータが見つかりません。</div>';
+            return;
+        }
+
+        filtered.forEach(item => {
+            const card = document.createElement('div');
+            card.className = 'result-card';
+            
+            let tableRows = item.guidelines.map(g => `
+                <tr>
+                    <td class="rank">${g.rank}</td>
+                    <td>
+                        <div class="drug-name">${g.name}</div>
+                        <div class="side-effects">副作用: ${g.sideEffect}</div>
+                    </td>
+                    <td>${g.dose}</td>
+                </tr>
+            `).join('');
+
+            card.innerHTML = `
+                <div class="indication-title">${item.indication}</div>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>推奨</th>
+                            <th>一般名（商品名）/ 副作用</th>
+                            <th>用法・用量の目安</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        ${tableRows}
+                    </tbody>
+                </table>
+            `;
+            resultsDiv.appendChild(card);
+        });
+    }
+</script>
+
+</body>
+</html>
