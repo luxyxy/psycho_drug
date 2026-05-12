@@ -3,180 +3,283 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Psychiatry Liaison Master - 病棟・リエゾン用</title>
+    <title>Psych Drug Master - Comprehensive Edition</title>
     <style>
         :root {
-            --primary: #0f172a; --accent: #2563eb; --warning: #ea580c; --danger: #be123c;
-            --bg: #f8fafc; --card: #ffffff;
+            --primary: #0f172a; --accent: #2563eb; --warning: #f59e0b; --danger: #be123c;
+            --success: #10b981; --bg: #f1f5f9; --card: #ffffff;
         }
-        body { font-family: "Inter", system-ui, sans-serif; background: var(--bg); color: var(--primary); margin: 0; display: flex; flex-direction: column; height: 100vh; }
+        body { font-family: "Inter", "Hiragino Kaku Gothic ProN", sans-serif; background: var(--bg); color: var(--primary); margin: 0; display: flex; flex-direction: column; height: 100vh; }
         
-        header { background: var(--primary); color: white; padding: 1rem; display: flex; justify-content: space-between; align-items: center; }
-        .emergency-btn { background: var(--danger); color: white; border: none; padding: 8px 16px; border-radius: 6px; cursor: pointer; font-weight: bold; }
-        
-        .nav-tabs { display: flex; background: #e2e8f0; padding: 5px; gap: 5px; }
-        .tab-btn { flex: 1; padding: 10px; border: none; cursor: pointer; font-weight: 600; border-radius: 4px; background: none; }
-        .tab-btn.active { background: white; color: var(--accent); box-shadow: 0 2px 4px rgba(0,0,0,0.1); }
+        /* Header */
+        header { background: var(--primary); color: white; padding: 0.8rem 1.5rem; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 2px 5px rgba(0,0,0,0.2); }
+        .emergency-btn { background: var(--danger); color: white; border: none; padding: 10px 20px; border-radius: 8px; cursor: pointer; font-weight: bold; animation: pulse 2s infinite; }
+        @keyframes pulse { 0% { opacity: 1; } 50% { opacity: 0.7; } 100% { opacity: 1; } }
 
+        /* Navigation */
+        .nav-bar { background: white; padding: 10px 1.5rem; border-bottom: 1px solid #e2e8f0; display: flex; gap: 10px; flex-wrap: wrap; }
+        .search-box { flex: 1; min-width: 250px; padding: 10px; border: 2px solid #cbd5e1; border-radius: 8px; font-size: 1rem; }
+        .tab-btn { padding: 8px 16px; border: none; border-radius: 20px; background: #e2e8f0; cursor: pointer; font-weight: 600; transition: 0.2s; }
+        .tab-btn.active { background: var(--accent); color: white; }
+
+        /* Main Layout */
         .layout-main { display: flex; flex: 1; overflow: hidden; }
-        .sidebar { width: 300px; border-right: 1px solid #e2e8f0; overflow-y: auto; background: white; padding: 1rem; }
+        .sidebar { width: 320px; border-right: 1px solid #e2e8f0; overflow-y: auto; background: white; padding: 1rem; }
         .content { flex: 1; overflow-y: auto; padding: 1.5rem; }
 
-        .liaison-card { border-left: 5px solid var(--accent); background: #eff6ff; padding: 15px; border-radius: 8px; margin-bottom: 20px; }
-        .drug-table { width: 100%; border-collapse: collapse; background: white; }
-        .drug-table th { background: #f8fafc; padding: 10px; text-align: left; font-size: 0.8rem; border-bottom: 2px solid #e2e8f0; }
-        .drug-table td { padding: 12px; border-bottom: 1px solid #f1f5f9; font-size: 0.9rem; }
+        /* Cards & Tables */
+        .category-card { background: var(--card); border-radius: 12px; border-left: 6px solid var(--accent); padding: 1.5rem; margin-bottom: 2rem; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1); }
+        .drug-table { width: 100%; border-collapse: collapse; margin-top: 1rem; }
+        .drug-table th { background: #f8fafc; padding: 12px; text-align: left; font-size: 0.8rem; border-bottom: 2px solid #e2e8f0; }
+        .drug-table td { padding: 12px; border-bottom: 1px solid #f1f5f9; font-size: 0.85rem; vertical-align: top; }
 
-        .caution-box { background: #fff7ed; border: 1px solid #ffedd5; padding: 10px; border-radius: 6px; margin-top: 5px; color: #9a3412; font-size: 0.8rem; }
-        .modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.7); z-index: 1000; padding: 2rem; }
-        .modal-inner { background: white; max-width: 800px; margin: auto; border-radius: 12px; padding: 2rem; max-height: 90vh; overflow-y: auto; }
+        .priority-badge { padding: 2px 8px; border-radius: 4px; color: white; font-size: 0.7rem; font-weight: bold; }
+        .drug-link { color: var(--accent); font-weight: bold; cursor: pointer; text-decoration: underline; }
+
+        /* Modal */
+        .modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.8); z-index: 2000; padding: 1rem; justify-content: center; align-items: center; }
+        .modal-inner { background: white; width: 100%; max-width: 900px; border-radius: 16px; padding: 2rem; max-height: 90vh; overflow-y: auto; position: relative; }
+        .close-btn { position: absolute; top: 1.5rem; right: 1.5rem; font-size: 1.5rem; cursor: pointer; }
+
+        .expert-note { background: #fff7ed; border-left: 4px solid #f97316; padding: 15px; border-radius: 4px; margin-bottom: 1rem; }
+        .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px; margin: 10px 0; }
+        .grid-item { background: #f8fafc; padding: 12px; border-radius: 8px; border: 1px solid #e2e8f0; font-size: 0.85rem; }
     </style>
 </head>
 <body>
 
 <header>
-    <div style="font-weight: bold;">Psychiatry Liaison Master <span style="font-size: 0.8rem; font-weight: normal;">病棟医・他科コンサルト用</span></div>
+    <div>
+        <span style="font-size: 1.4rem; font-weight: 800;">Psych & Liaison MASTER</span>
+        <span style="font-size: 0.8rem; margin-left: 10px; opacity: 0.8;">Expert & Ward Support Ver.</span>
+    </div>
     <button class="emergency-btn" onclick="showEmergency()">救急・副作用の疑い</button>
 </header>
 
-<div class="nav-tabs">
-    <button class="tab-btn active" onclick="switchTab('liaison')">リエゾン（病棟で困ったら）</button>
-    <button class="tab-btn" onclick="switchTab('disease')">精神科疾患別</button>
+<div class="nav-bar">
+    <input type="text" id="searchInput" class="search-box" placeholder="疾患、症候、一般名、商品名で統合検索..." onkeyup="handleSearch()">
+    <button class="tab-btn active" id="tab-all" onclick="setFilter('all')">すべて</button>
+    <button class="tab-btn" id="tab-liaison" onclick="setFilter('liaison')">病棟/リエゾン</button>
+    <button class="tab-btn" id="tab-expert" onclick="setFilter('expert')">精神科専門</button>
 </div>
 
 <div class="layout-main">
-    <div class="sidebar" id="sidebarContent">
-        <!-- JSで索引を生成 -->
+    <div class="sidebar" id="sidebarList">
+        <!-- JSで動的生成 -->
     </div>
     <div class="content" id="mainContent">
-        <div class="liaison-card">
-            <h3>病棟医のためのクイックガイド</h3>
-            <p>左の索引から、現在の患者さんの状況を選択してください。推奨処方と身体疾患への影響が表示されます。</p>
+        <!-- 初期表示 -->
+        <div class="category-card">
+            <h2>総合データベースへようこそ</h2>
+            <p>左側の索引、または上部の検索バーから、目的の疾患・症候・薬剤を選択してください。</p>
+            <ul>
+                <li><strong>精神科専門:</strong> 詳細な用量、CP換算、CYP、動態データを表示。</li>
+                <li><strong>病棟/リエゾン:</strong> 他科疾患への影響、禁忌、身体科医へのアドバイスを表示。</li>
+            </ul>
         </div>
     </div>
 </div>
 
-<div id="modal" class="modal" onclick="this.style.display='none'">
+<div id="modal" class="modal" onclick="closeModal()">
     <div class="modal-inner" onclick="event.stopPropagation()">
-        <div id="modalBody"></div>
+        <span class="close-btn" onclick="closeModal()">&times;</span>
+        <h2 id="m-title" style="color:var(--accent); margin-top:0;"></h2>
+        <div id="m-body"></div>
     </div>
 </div>
 
 <script>
-const liaisonData = [
+// 全データを一つのマスター配列に統合
+const masterDB = [
     {
-        title: "術後・ICUせん妄",
-        situation: "夜間不穏、興奮、点滴自己抜去",
-        protocol: [
-            { name: "クエチアピン（セロクエル）", dose: "12.5-25mg 頓用/就寝前", caution: "糖尿病患者には禁忌（血糖値急上昇）", liaison_note: "最も使いやすいが、低血圧・転倒に注意。" },
-            { name: "リスペリドン（リスパダール）", dose: "0.5-1.0mg (液剤が有用)", caution: "パーキンソン症状のある患者には避ける", liaison_note: "鎮静作用が安定している。誤嚥に注意。" },
-            { name: "スボレキサント（ベルソムラ）", dose: "15-20mg 就寝前", caution: "クラリスロマイシン等と併用禁忌", liaison_note: "せん妄予防としてのエビデンスあり。中枢抑制が少ない。" }
+        category: "統合失調症・精神病性障害",
+        type: "expert",
+        symptoms: ["幻覚", "妄想", "興奮", "支離滅裂"],
+        ref: "日本神経精神薬理学会ガイドライン",
+        drugs: [
+            { priority: 1, name: "アリピプラゾール（エビリファイ）", class: "DSS", adult: "6-24mg/日", senior: "3-12mg/日", cp: "12mg ≒ 100mg", cyp: "2D6, 3A4", half_life: "61h", note: "アカシジアに注意。過鎮静が少なく外来導入しやすい。", liaison: "心血管系への影響が少なく、身体疾患合併例でも使いやすい。" },
+            { priority: 1, name: "リスペリドン（リスパダール）", class: "SDA", adult: "2-6mg/日", senior: "0.5-2mg/日", cp: "1mg ≒ 100mg", cyp: "2D6", half_life: "3-20h", note: "D2遮断強。高PRL、EPSに注意。液剤は頓用に適する。", liaison: "アルツハイマー型認知症のBPSDに対し唯一適応あり（少量で使用）。" },
+            { priority: 2, name: "オランザピン（ジプレキサ）", class: "MARTA", adult: "5-20mg/日", senior: "1.25-5mg/日", cp: "5mg ≒ 100mg", cyp: "1A2", half_life: "30h", note: "糖尿病禁忌。鎮静・抗不安強。食欲増進効果あり。", liaison: "悪心・嘔吐（CINV）への制吐剤としても使用されるが血糖注意。" }
         ]
     },
     {
-        title: "がん・終末期の不安・うつ",
-        situation: "適応障害、予期不安、気分の落ち込み",
-        protocol: [
-            { name: "ロラゼパム（ワイパックス）", dose: "0.5mg 頓用", caution: "高齢者ではせん妄の引き金になる", liaison_note: "肝代謝の影響を受けにくく、身体科で使いやすい。短期間に留める。" },
-            { name: "ミルタザピン（リフレックス）", dose: "7.5-15mg 就寝前", caution: "強い眠気", liaison_note: "食欲低下、悪心を伴う場合に最適。がん患者のQOL向上に寄与。" }
+        category: "術後・身体疾患に伴うせん妄",
+        type: "liaison",
+        symptoms: ["夜間不穏", "自己抜去", "見当識障害", "興奮"],
+        ref: "リエゾン精神医学マニュアル",
+        drugs: [
+            { priority: 1, name: "クエチアピン（セロクエル）", class: "MARTA", adult: "12.5-50mg 頓用/就寝前", senior: "6.25-25mg", cp: "100mg ≒ 100mg", cyp: "3A4", half_life: "3.5h", note: "糖尿病患者には禁忌（ケトアシドーシス）。調節性が高い。", liaison: "他科で最も汎用されるが、血糖値チェックが必須。" },
+            { priority: 2, name: "スボレキサント（ベルソムラ）", class: "オレキシン拮抗", adult: "15-20mg 就寝前", senior: "15mg", cp: "-", cyp: "3A4", half_life: "12h", note: "せん妄予防効果のエビデンスあり。呼吸抑制が極めて少ない。", liaison: "COPDや睡眠時無呼吸症候群の患者にも比較的安全。" },
+            { priority: 3, name: "ハロペリドール（セレネース）", class: "定型", adult: "0.75-5mg 点滴・筋注可", senior: "0.375-1.5mg", cp: "1mg ≒ 100mg", cyp: "2D6, 3A4", half_life: "18h", note: "経口不能時の救世主。QT延長・悪性症候群に注意。", liaison: "点滴投与は適応外だが臨床では標準。心電図モニター推奨。" }
         ]
     },
     {
-        title: "緑内障・前立腺肥大がある場合",
-        situation: "抗コリン作用を避けたい症例",
-        protocol: [
-            { name: "エスシタロプラム（レクサプロ）", dose: "5-10mg", caution: "QT延長注意", liaison_note: "抗コリン作用がほぼ皆無。身体疾患合併例の第1選択。" },
-            { name: "トラゾドン（デジレル）", dose: "12.5-25mg", caution: "男性では持続勃起症に注意", liaison_note: "抗コリン作用を避けつつ睡眠の質を上げたい場合に。" }
+        category: "うつ病・抑うつ状態",
+        type: "expert",
+        symptoms: ["抑うつ気分", "意欲低下", "希死念慮", "不眠"],
+        ref: "日本うつ病学会ガイドライン",
+        drugs: [
+            { priority: 1, name: "エスシタロプラム（レクサプロ）", class: "SSRI", adult: "10-20mg/日", senior: "5-10mg/日", cp: "-", cyp: "2C19, 3A4", half_life: "30h", note: "SSRI中、最も選択性が高く相互作用が少ない。QT延長注意。", liaison: "抗コリン作用がなく、緑内障や前立腺肥大があっても安全に使用可能。" },
+            { priority: 1, name: "ミルタザピン（リフレックス）", class: "NaSSA", adult: "15-45mg/日", senior: "7.5-15mg/日", cp: "-", cyp: "1A2, 2D6, 3A4", half_life: "32h", note: "睡眠改善・食欲増進が早い。初期の過鎮静に注意。", liaison: "がん患者の悪心改善・体重維持を兼ねた抑うつ治療に多用される。" }
+        ]
+    },
+    {
+        category: "認知症・BPSD",
+        type: "liaison",
+        symptoms: ["易怒性", "徘徊", "不潔行為", "攻撃性"],
+        ref: "認知症疾患診療ガイドライン",
+        drugs: [
+            { priority: 1, name: "チアプリド（グラマリール）", class: "D2遮断", adult: "75-150mg/日", senior: "25-75mg/日", cp: "-", cyp: "腎排泄", half_life: "4h", note: "EPSが少なく、高齢者の易怒性・攻撃性に使いやすい。", liaison: "腎機能低下時は排泄遅延するため減量が必要。" },
+            { priority: 0, name: "抑肝散（漢方）", class: "漢方", adult: "7.5g 分3", senior: "2.5-5.0g 分2-3", cp: "-", cyp: "-", half_life: "-", note: "幻視、不穏に有効。低K血症に注意。", liaison: "身体科医にとって最も出しやすい「不穏」対策の一つ。" }
         ]
     }
 ];
 
-const diseaseData = [
-    // 以前の統合失調症、うつ病、双極性障害などのデータ
-    { title: "統合失調症", protocol: [{name:"アリピプラゾール", dose:"12-24mg", liaison_note:"LAIへの切り替えも検討"}] },
-    { title: "てんかん・器質性精神障害", protocol: [{name:"レベチラセタム（イーケプラ）", dose:"1000mg", liaison_note:"精神症状（イライラ）が出やすい点に注意"}] }
-];
+let currentFilter = 'all';
 
-let currentTab = 'liaison';
+function init() {
+    updateSidebar();
+}
 
-function switchTab(tab) {
-    currentTab = tab;
-    const btns = document.querySelectorAll('.tab-btn');
-    btns[0].classList.toggle('active', tab === 'liaison');
-    btns[1].classList.toggle('active', tab === 'disease');
+function setFilter(type) {
+    currentFilter = type;
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.getElementById('tab-' + type).classList.add('active');
     updateSidebar();
 }
 
 function updateSidebar() {
-    const sidebar = document.getElementById('sidebarContent');
-    sidebar.innerHTML = '';
-    const data = currentTab === 'liaison' ? liaisonData : diseaseData;
+    const list = document.getElementById('sidebarList');
+    list.innerHTML = '';
+    const filtered = masterDB.filter(d => currentFilter === 'all' || d.type === currentFilter);
     
-    data.forEach((item, index) => {
+    filtered.forEach(cat => {
         const div = document.createElement('div');
-        div.style.padding = '10px';
+        div.style.padding = '12px';
         div.style.borderBottom = '1px solid #eee';
         div.style.cursor = 'pointer';
-        div.innerHTML = `<strong>${item.title}</strong><br><small>${item.situation || ''}</small>`;
-        div.onclick = () => renderContent(item);
-        sidebar.appendChild(div);
+        div.innerHTML = `
+            <div style="font-size:0.7rem; color:${cat.type==='expert'?'#2563eb':'#db2777'}">${cat.type.toUpperCase()}</div>
+            <strong>${cat.category}</strong>
+        `;
+        div.onclick = () => renderCategory(cat);
+        list.appendChild(div);
     });
 }
 
-function renderContent(item) {
-    const main = document.getElementById('mainContent');
-    main.innerHTML = `
-        <div class="liaison-card">
-            <h2>${item.title}</h2>
-            <p>${item.situation || ''}</p>
+function handleSearch() {
+    const q = document.getElementById('searchInput').value.toLowerCase();
+    const filtered = masterDB.filter(cat => 
+        cat.category.includes(q) || 
+        cat.symptoms.some(s => s.includes(q)) ||
+        cat.drugs.some(d => d.name.toLowerCase().includes(q))
+    );
+    // 検索結果を表示
+    const container = document.getElementById('mainContent');
+    container.innerHTML = '';
+    filtered.forEach(cat => renderToContainer(cat, container));
+}
+
+function renderCategory(cat) {
+    const container = document.getElementById('mainContent');
+    container.innerHTML = '';
+    renderToContainer(cat, container);
+}
+
+function renderToContainer(cat, container) {
+    const div = document.createElement('div');
+    div.className = 'category-card';
+    div.style.borderLeftColor = cat.type === 'expert' ? 'var(--accent)' : '#db2777';
+    div.innerHTML = `
+        <div style="display:flex; justify-content:space-between;">
+            <h2 style="margin:0;">${cat.category}</h2>
+            <span style="font-size:0.75rem; color:#64748b;">${cat.ref}</span>
         </div>
+        <p style="font-size:0.85rem; color:#64748b; margin:10px 0;">標的症候: ${cat.symptoms.join(' / ')}</p>
         <table class="drug-table">
             <thead>
-                <tr><th>薬剤名</th><th>標準用法・用量</th><th>他科医が注意すべき点</th></tr>
+                <tr><th>推奨</th><th>一般名（商品名）</th><th>成人用量</th><th>CP換算</th></tr>
             </thead>
             <tbody>
-                ${item.protocol.map(p => `
+                ${cat.drugs.map(d => `
                     <tr>
-                        <td><strong>${p.name}</strong></td>
-                        <td>${p.dose}</td>
-                        <td>
-                            <div style="color:var(--danger); font-weight:bold;">${p.caution}</div>
-                            <div class="caution-box">${p.liaison_note}</div>
-                        </td>
+                        <td><span class="priority-badge" style="background:${getPriorityColor(d.priority)}">${d.priority||'Other'}</span></td>
+                        <td><a class="drug-link" onclick="openDrug('${d.name}')">${d.name}</a></td>
+                        <td>${d.adult}</td>
+                        <td>${d.cp}</td>
                     </tr>
                 `).join('')}
             </tbody>
         </table>
     `;
+    container.appendChild(div);
 }
+
+function getPriorityColor(p) {
+    if(p===1) return 'var(--danger)';
+    if(p===2) return 'var(--warning)';
+    if(p===3) return 'var(--success)';
+    return '#94a3b8';
+}
+
+function openDrug(name) {
+    let d = null;
+    masterDB.forEach(c => c.drugs.forEach(drug => { if(drug.name === name) d = drug; }));
+    if(!d) return;
+
+    document.getElementById('m-title').innerText = d.name;
+    document.getElementById('m-body').innerHTML = `
+        <div class="expert-note">
+            <strong>臨床的知見 (Expert & Liaison Note):</strong><br>
+            ${d.note}<br>
+            <div style="margin-top:8px; border-top:1px solid #fed7aa; padding-top:8px; color:#c2410c;">
+                <strong>身体科リエゾン視点:</strong> ${d.liaison}
+            </div>
+        </div>
+        <div class="grid-3">
+            <div class="grid-item"><strong>成人通常用量:</strong><br>${d.adult}</div>
+            <div class="grid-item"><strong>高齢者用量目安:</strong><br>${d.senior}</div>
+            <div class="grid-item"><strong>作用機序:</strong><br>${d.class}</div>
+        </div>
+        <div class="grid-3">
+            <div class="grid-item"><strong>消失半減期:</strong><br>${d.half_life}</div>
+            <div class="grid-item"><strong>代謝酵素 (CYP):</strong><br>${d.cyp}</div>
+            <div class="grid-item"><strong>CP換算/力価:</strong><br>${d.cp}</div>
+        </div>
+        <div style="margin-top:20px; font-size:0.8rem; color:#64748b; border-top:1px solid #eee; padding-top:15px;">
+            ※処方時には必ずPMDAの最新添付文書を確認してください。
+        </div>
+    `;
+    document.getElementById('modal').style.display = 'flex';
+}
+
+function closeModal() { document.getElementById('modal').style.display = 'none'; }
 
 function showEmergency() {
     const modal = document.getElementById('modal');
-    const body = document.getElementById('modalBody');
-    body.innerHTML = `
-        <h2 style="color:var(--danger);">⚠️ 重大な副作用・救急対応</h2>
-        <div class="liaison-card" style="border-left-color:var(--danger); background:#fff1f2;">
-            <h3>1. 悪性症候群 (NMS)</h3>
-            <p>高熱、筋強剛、意識障害、CK(CPK)上昇</p>
-            <strong>対応：</strong> 抗精神病薬の中止、冷却、十分な輸液、ダントロレン検討。
+    document.getElementById('m-title').innerText = "重大な副作用・緊急対応";
+    document.getElementById('m-body').innerHTML = `
+        <div class="category-card" style="border-left-color:var(--danger); background:#fff1f2;">
+            <h3 style="color:var(--danger); margin-top:0;">1. 悪性症候群 (NMS)</h3>
+            <p><strong>症状:</strong> 高熱、筋強剛、意識障害、自律神経不安定、CK上昇</p>
+            <p><strong>対応:</strong> 向精神薬の即時中止、冷却、輸液、ダントロレン検討、専門医コンサルト。</p>
         </div>
-        <div class="liaison-card" style="border-left-color:var(--warning); background:#fffbeb;">
-            <h3>2. セロトニン症候群</h3>
-            <p>精神変容、自律神経不安定、神経筋肉異常（振戦・ミオクローヌス）</p>
-            <strong>対応：</strong> 原因薬(SSRI等)の中止、冷却、ベンゾジアゼピンによる鎮静。
+        <div class="category-card" style="border-left-color:var(--warning); background:#fffbeb;">
+            <h3 style="color:var(--warning); margin-top:0;">2. 糖尿病性ケトアシドーシス / 高浸透圧昏睡</h3>
+            <p><strong>原因薬:</strong> クエチアピン、オランザピン（禁忌症例への投与）</p>
+            <p><strong>症状:</strong> 著明な口渇、多尿、意識障害、血糖値＞600mg/dL等</p>
+            <p><strong>対応:</strong> 直ちにインスリン治療、生理食塩水輸液。内科緊急コンサルト。</p>
         </div>
-        <div class="liaison-card">
-            <h3>3. 糖尿病性ケトアシドーシス</h3>
-            <p>激しい口渇、多尿、倦怠感</p>
-            <strong>原因薬：</strong> クエチアピン、オランザピン等（禁忌症例への投与）
+        <div class="category-card" style="border-left-color:var(--accent); background:#eff6ff;">
+            <h3 style="color:var(--accent); margin-top:0;">3. セロトニン症候群</h3>
+            <p><strong>症状:</strong> 振戦、ミオクローヌス、精神変容、発汗</p>
+            <p><strong>対応:</strong> セロトニン作動薬(SSRI等)の中止、対症療法。</p>
         </div>
     `;
     modal.style.display = 'flex';
 }
 
-window.onload = () => {
-    updateSidebar();
-};
+window.onload = init;
 </script>
 </body>
 </html>
